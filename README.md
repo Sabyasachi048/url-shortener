@@ -9,8 +9,8 @@ A small full-stack URL shortener built with TypeScript.
 ## Features
 
 - Submit a long URL and get a short code (e.g., `abc123`).
-- Click a short link to be redirected to the original URL.
-- View a list of all created links.
+- Links are scoped to the browser session (stored in `localStorage`), so each visitor only sees their own links.
+- Duplicate URLs in the same session return the existing short code instead of creating a new database row.
 - Links persist in a local SQLite database.
 
 ## Project structure
@@ -66,17 +66,22 @@ url-shortener/
 
 | Method | Endpoint    | Description                        |
 | ------ | ----------- | ---------------------------------- |
-| GET    | `/api/urls` | List all created links             |
+| GET    | `/api/urls` | List links created in this session |
 | POST   | `/api/urls` | Create a short link for a long URL |
 | GET    | `/:code`    | Redirect to the original URL       |
+
+### Session handling
+
+The frontend generates a session ID and stores it in `localStorage`. Each visitor only sees links created during their own session. The same URL submitted twice in the same session returns the existing short code instead of creating a duplicate.
 
 ### Example
 
 ```bash
 # Create a short link
+SESSION_ID="my-session-$(openssl rand -hex 8)"
 curl -X POST http://localhost:3001/api/urls \
   -H "Content-Type: application/json" \
-  -d '{"originalUrl":"https://example.com"}'
+  -d "{\"originalUrl\":\"https://example.com\",\"sessionId\":\"$SESSION_ID\"}"
 
 # Response
 {
@@ -86,6 +91,9 @@ curl -X POST http://localhost:3001/api/urls \
   "shortUrl": "http://localhost:3001/abc123",
   "createdAt": "2026-06-24T12:00:00.000Z"
 }
+
+# List links for this session
+curl "http://localhost:3001/api/urls?sessionId=$SESSION_ID"
 
 # Use the short link
 curl -I http://localhost:3001/abc123

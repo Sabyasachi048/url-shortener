@@ -5,9 +5,14 @@ import express, {
 } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { createLink, getLinkByCode, listLinks } from './db.js';
+import {
+	createLink,
+	getLinkByCode,
+	getLinkByUrlAndSession,
+	listLinks
+} from './db.js';
 import { generateShortCode } from './shortCode.js';
-import { isValidUrl } from './validation.js';
+import { isValidUrl, isValidSessionId } from './validation.js';
 import type { CreateLinkRequest, CreateLinkResponse } from './types.js';
 
 const CODE_LENGTH = 6;
@@ -20,13 +25,18 @@ export function buildApp(): express.Application {
 	app.use(cors());
 	app.use(express.json());
 
-	app.get('/api/urls', (_req: Request, res: Response) => {
-		const links = listLinks();
+	app.get('/api/urls', (req: Request, res: Response) => {
+		const sessionId = req.query.sessionId;
+		if (!isValidSessionId(sessionId as string)) {
+			res.status(400).json({ error: 'Missing or invalid sessionId.' });
+			return;
+		}
+		const links = listLinks(sessionId as string);
 		res.json(links);
 	});
 
 	app.post('/api/urls', (req: Request, res: Response) => {
-		const { originalUrl } = req.body as CreateLinkRequest;
+		const { originalUrl, sessionId } = req.body as CreateLinkRequest;
 
 		if (!isValidUrl(originalUrl)) {
 			res.status(400).json({
@@ -35,14 +45,36 @@ export function buildApp(): express.Application {
 			return;
 		}
 
+		if (!isValidSessionId(sessionId)) {
+			res.status(400).json({ error: 'Missing or invalid sessionId.' });
+			return;
+		}
+
 		const normalizedUrl = originalUrl.trim();
+
+		const existing = getLinkByUrlAndSession(normalizedUrl, sessionId);
+		if (existing) {
+			const baseUrl =
+				process.env.SHORT_BASE_URL ??
+				`${req.protocol}://${req.get('host')}`;
+			const response: CreateLinkResponse = {
+				id: existing.id,
+				code: existing.code,
+				originalUrl: existing.originalUrl,
+				shortUrl: `${baseUrl}/${existing.code}`,
+				createdAt: existing.createdAt
+			};
+			res.status(200).json(response);
+			return;
+		}
+
 		let link = null;
 		let lastError: unknown = null;
 
 		for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
 			const code = generateShortCode(CODE_LENGTH);
 			try {
-				link = createLink(code, normalizedUrl);
+				link = createLink(code, normalizedUrl, sessionId);
 				break;
 			} catch (err) {
 				lastError = err;

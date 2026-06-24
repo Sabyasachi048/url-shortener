@@ -8,3 +8,8 @@ export interface Link {
 export interface CreateLinkResponse extends Link {
 	shortUrl: string;
 }
+
+export interface CreateLinkRequest {
+	originalUrl: string;
+	sessionId: string;
+}

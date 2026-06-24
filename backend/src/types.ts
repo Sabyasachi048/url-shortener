@@ -7,6 +7,7 @@ export interface Link {
 
 export interface CreateLinkRequest {
 	originalUrl: string;
+	sessionId: string;
 }
 
 export interface CreateLinkResponse {

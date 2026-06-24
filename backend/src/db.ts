@@ -20,33 +20,47 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT UNIQUE NOT NULL,
     original_url TEXT NOT NULL,
+    session_id TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 `);
 
+// Migration: add session_id column if it doesn't exist (for existing databases)
+try {
+	db.exec(`ALTER TABLE links ADD COLUMN session_id TEXT NOT NULL DEFAULT 'legacy';`);
+} catch {
+	// Column already exists
+}
+
 const insertLink = db.prepare<
-	[string, string],
-	{ id: number; code: string; original_url: string; created_at: string }
+	[string, string, string],
+	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
 >(
-	'INSERT INTO links (code, original_url) VALUES (?, ?) RETURNING id, code, original_url, created_at'
+	'INSERT INTO links (code, original_url, session_id) VALUES (?, ?, ?) RETURNING id, code, original_url, session_id, created_at'
 );
 
 const selectByCode = db.prepare<
 	[string],
-	{ id: number; code: string; original_url: string; created_at: string }
->('SELECT id, code, original_url, created_at FROM links WHERE code = ?');
+	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
+>('SELECT id, code, original_url, session_id, created_at FROM links WHERE code = ?');
 
-const selectAll = db.prepare<
-	[],
-	{ id: number; code: string; original_url: string; created_at: string }
+const selectByUrlAndSession = db.prepare<
+	[string, string],
+	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
+>('SELECT id, code, original_url, session_id, created_at FROM links WHERE original_url = ? AND session_id = ?');
+
+const selectBySession = db.prepare<
+	[string],
+	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
 >(
-	'SELECT id, code, original_url, created_at FROM links ORDER BY created_at DESC'
+	'SELECT id, code, original_url, session_id, created_at FROM links WHERE session_id = ? ORDER BY created_at DESC'
 );
 
 function rowToLink(row: {
 	id: number;
 	code: string;
 	original_url: string;
+	session_id: string;
 	created_at: string;
 }): Link {
 	return {
@@ -57,8 +71,12 @@ function rowToLink(row: {
 	};
 }
 
-export function createLink(code: string, originalUrl: string): Link {
-	const row = insertLink.get(code, originalUrl);
+export function createLink(
+	code: string,
+	originalUrl: string,
+	sessionId: string
+): Link {
+	const row = insertLink.get(code, originalUrl, sessionId);
 	if (!row) {
 		throw new Error('Failed to create link');
 	}
@@ -70,8 +88,16 @@ export function getLinkByCode(code: string): Link | undefined {
 	return row ? rowToLink(row) : undefined;
 }
 
-export function listLinks(): Link[] {
-	return selectAll.all().map(rowToLink);
+export function getLinkByUrlAndSession(
+	originalUrl: string,
+	sessionId: string
+): Link | undefined {
+	const row = selectByUrlAndSession.get(originalUrl, sessionId);
+	return row ? rowToLink(row) : undefined;
+}
+
+export function listLinks(sessionId: string): Link[] {
+	return selectBySession.all(sessionId).map(rowToLink);
 }
 
 export function closeDatabase(): void {
