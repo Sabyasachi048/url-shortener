@@ -6,10 +6,6 @@ interface UrlFormProps {
 	onCreated: () => void;
 }
 
-function buildShortUrl(code: string): string {
-	return `${window.location.origin}/${code}`;
-}
-
 export default function UrlForm({ onCreated }: UrlFormProps) {
 	const [url, setUrl] = useState('');
 	const [loading, setLoading] = useState(false);
@@ -36,7 +32,7 @@ export default function UrlForm({ onCreated }: UrlFormProps) {
 		}
 	}
 
-	const shortUrl = result ? buildShortUrl(result.code) : null;
+	const shortUrl = result ? `${window.location.origin}/${result.code}` : null;
 
 	return (
 		<div className='card'>

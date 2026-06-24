@@ -13,7 +13,7 @@ import {
 } from './db.js';
 import { generateShortCode } from './shortCode.js';
 import { isValidUrl, isValidSessionId } from './validation.js';
-import type { CreateLinkRequest, CreateLinkResponse } from './types.js';
+import type { CreateLinkRequest, Link } from './types.js';
 
 const CODE_LENGTH = 6;
 const MAX_RETRIES = 10;
@@ -54,7 +54,7 @@ export function buildApp(): express.Application {
 
 		const existing = getLinkByUrlAndSession(normalizedUrl, sessionId);
 		if (existing) {
-			const response: CreateLinkResponse = {
+			const response: Link = {
 				id: existing.id,
 				code: existing.code,
 				originalUrl: existing.originalUrl,
@@ -85,7 +85,7 @@ export function buildApp(): express.Application {
 			return;
 		}
 
-		const response: CreateLinkResponse = {
+		const response: Link = {
 			id: link.id,
 			code: link.code,
 			originalUrl: link.originalUrl,

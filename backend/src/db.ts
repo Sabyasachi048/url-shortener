@@ -22,6 +22,15 @@ const db = drizzle(sqlite);
 
 migrate(db, { migrationsFolder: path.join(__dirname, '..', 'drizzle') });
 
+function toLink(row: typeof links.$inferSelect): LinkType {
+	return {
+		id: row.id,
+		code: row.code,
+		originalUrl: row.originalUrl,
+		createdAt: row.createdAt.toISOString()
+	};
+}
+
 export async function createLink(
 	code: string,
 	originalUrl: string,
@@ -42,24 +51,12 @@ export async function createLink(
 	if (!row) {
 		throw new Error('Failed to create link');
 	}
-	return {
-		id: row.id,
-		code: row.code,
-		originalUrl: row.originalUrl,
-		createdAt: row.createdAt.toISOString()
-	};
+	return toLink(row);
 }
 
 export function getLinkByCode(code: string): LinkType | undefined {
 	const row = db.select().from(links).where(eq(links.code, code)).get();
-	return row
-		? {
-				id: row.id,
-				code: row.code,
-				originalUrl: row.originalUrl,
-				createdAt: row.createdAt.toISOString()
-			}
-		: undefined;
+	return row ? toLink(row) : undefined;
 }
 
 export function getLinkByUrlAndSession(
@@ -76,14 +73,7 @@ export function getLinkByUrlAndSession(
 			)
 		)
 		.get();
-	return row
-		? {
-				id: row.id,
-				code: row.code,
-				originalUrl: row.originalUrl,
-				createdAt: row.createdAt.toISOString()
-			}
-		: undefined;
+	return row ? toLink(row) : undefined;
 }
 
 export function listLinks(sessionId: string): LinkType[] {
@@ -93,12 +83,7 @@ export function listLinks(sessionId: string): LinkType[] {
 		.where(eq(links.sessionId, sessionId))
 		.orderBy(desc(links.createdAt))
 		.all()
-		.map((row) => ({
-			id: row.id,
-			code: row.code,
-			originalUrl: row.originalUrl,
-			createdAt: row.createdAt.toISOString()
-		}));
+		.map(toLink);
 }
 
 export function closeDatabase(): void {
