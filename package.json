@@ -1,0 +1,23 @@
+{
+	"name": "url-shortener",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Full-stack URL shortener with Node.js, Express, TypeScript, SQLite, React and Vite.",
+	"workspaces": [
+		"backend",
+		"frontend"
+	],
+	"scripts": {
+		"dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+		"build": "npm run build -w backend && npm run build -w frontend",
+		"start": "npm run start -w backend",
+		"test": "npm run test -w backend"
+	},
+	"devDependencies": {
+		"concurrently": "^8.2.2",
+		"typescript": "^5.4.5"
+	},
+	"engines": {
+		"node": ">=18.0.0"
+	}
+}
