@@ -27,31 +27,61 @@ db.exec(`
 
 // Migration: add session_id column if it doesn't exist (for existing databases)
 try {
-	db.exec(`ALTER TABLE links ADD COLUMN session_id TEXT NOT NULL DEFAULT 'legacy';`);
+	db.exec(
+		`ALTER TABLE links ADD COLUMN session_id TEXT NOT NULL DEFAULT 'legacy';`
+	);
 } catch {
 	// Column already exists
 }
 
 const insertLink = db.prepare<
 	[string, string, string],
-	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
+	{
+		id: number;
+		code: string;
+		original_url: string;
+		session_id: string;
+		created_at: string;
+	}
 >(
 	'INSERT INTO links (code, original_url, session_id) VALUES (?, ?, ?) RETURNING id, code, original_url, session_id, created_at'
 );
 
 const selectByCode = db.prepare<
 	[string],
-	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
->('SELECT id, code, original_url, session_id, created_at FROM links WHERE code = ?');
+	{
+		id: number;
+		code: string;
+		original_url: string;
+		session_id: string;
+		created_at: string;
+	}
+>(
+	'SELECT id, code, original_url, session_id, created_at FROM links WHERE code = ?'
+);
 
 const selectByUrlAndSession = db.prepare<
 	[string, string],
-	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
->('SELECT id, code, original_url, session_id, created_at FROM links WHERE original_url = ? AND session_id = ?');
+	{
+		id: number;
+		code: string;
+		original_url: string;
+		session_id: string;
+		created_at: string;
+	}
+>(
+	'SELECT id, code, original_url, session_id, created_at FROM links WHERE original_url = ? AND session_id = ?'
+);
 
 const selectBySession = db.prepare<
 	[string],
-	{ id: number; code: string; original_url: string; session_id: string; created_at: string }
+	{
+		id: number;
+		code: string;
+		original_url: string;
+		session_id: string;
+		created_at: string;
+	}
 >(
 	'SELECT id, code, original_url, session_id, created_at FROM links WHERE session_id = ? ORDER BY created_at DESC'
 );

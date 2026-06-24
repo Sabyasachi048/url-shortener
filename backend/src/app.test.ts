@@ -39,9 +39,7 @@ describe('URL shortener API', () => {
 			.send({ originalUrl: 'https://example.com' })
 			.expect(400);
 
-		await request(app)
-			.get('/api/urls')
-			.expect(400);
+		await request(app).get('/api/urls').expect(400);
 	});
 
 	it('lists only links for the given session', async () => {
@@ -49,12 +47,10 @@ describe('URL shortener API', () => {
 			.post('/api/urls')
 			.send({ originalUrl: 'https://github.com', sessionId });
 
-		await request(app)
-			.post('/api/urls')
-			.send({
-				originalUrl: 'https://vitest.dev',
-				sessionId: 'other-session-123456'
-			});
+		await request(app).post('/api/urls').send({
+			originalUrl: 'https://vitest.dev',
+			sessionId: 'other-session-123456'
+		});
 
 		const res = await request(app)
 			.get('/api/urls')
