@@ -14,6 +14,5 @@ export interface CreateLinkResponse {
 	id: number;
 	code: string;
 	originalUrl: string;
-	shortUrl: string;
 	createdAt: string;
 }

@@ -5,9 +5,7 @@ export interface Link {
 	createdAt: string;
 }
 
-export interface CreateLinkResponse extends Link {
-	shortUrl: string;
-}
+export interface CreateLinkResponse extends Link {}
 
 export interface CreateLinkRequest {
 	originalUrl: string;

@@ -23,7 +23,7 @@ describe('URL shortener API', () => {
 
 		expect(res.body.code).toHaveLength(6);
 		expect(res.body.originalUrl).toBe('https://example.com');
-		expect(res.body.shortUrl).toContain(res.body.code);
+		expect(res.body.shortUrl).toBeUndefined();
 	});
 
 	it('rejects invalid URLs', async () => {

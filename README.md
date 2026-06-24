@@ -89,15 +89,17 @@ curl -X POST http://localhost:3001/api/urls \
   "id": 1,
   "code": "abc123",
   "originalUrl": "https://example.com",
-  "shortUrl": "http://localhost:3001/abc123",
   "createdAt": "2026-06-24T12:00:00.000Z"
 }
+
+# The frontend builds the public short URL from its own origin, e.g.
+# http://localhost:5173/abc123
 
 # List links for this session
 curl "http://localhost:3001/api/urls?sessionId=$SESSION_ID"
 
 # Use the short link
-curl -I http://localhost:3001/abc123
+curl -I http://localhost:5173/abc123
 # HTTP/1.1 301 Moved Permanently
 # Location: https://example.com
 ```
@@ -164,7 +166,18 @@ This runs the backend API tests using Vitest.
 | `DATABASE_PATH`  | `backend/data/links.sqlite` | Path to the SQLite database file        |
 | `SHORT_BASE_URL` | `http://localhost:${PORT}`  | Base URL used when building short links |
 
-Create a `.env` file in `backend/` to override these values.
+Create a `.env` file in `backend/` to override these values. For example:
+
+```env
+DATABASE_PATH=./data/links.sqlite
+PORT=3001
+```
+
+If you change the backend port, set `VITE_API_TARGET` in `frontend/.env` (or in your shell) so the Vite dev proxy can reach it:
+
+```env
+VITE_API_TARGET=http://localhost:3002
+```
 
 ## Notes
 

@@ -54,14 +54,10 @@ export function buildApp(): express.Application {
 
 		const existing = getLinkByUrlAndSession(normalizedUrl, sessionId);
 		if (existing) {
-			const baseUrl =
-				process.env.SHORT_BASE_URL ??
-				`${req.protocol}://${req.get('host')}`;
 			const response: CreateLinkResponse = {
 				id: existing.id,
 				code: existing.code,
 				originalUrl: existing.originalUrl,
-				shortUrl: `${baseUrl}/${existing.code}`,
 				createdAt: existing.createdAt
 			};
 			res.status(200).json(response);
@@ -89,14 +85,10 @@ export function buildApp(): express.Application {
 			return;
 		}
 
-		const baseUrl =
-			process.env.SHORT_BASE_URL ??
-			`${req.protocol}://${req.get('host')}`;
 		const response: CreateLinkResponse = {
 			id: link.id,
 			code: link.code,
 			originalUrl: link.originalUrl,
-			shortUrl: `${baseUrl}/${link.code}`,
 			createdAt: link.createdAt
 		};
 

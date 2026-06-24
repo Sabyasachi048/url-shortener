@@ -6,6 +6,10 @@ interface UrlFormProps {
 	onCreated: () => void;
 }
 
+function buildShortUrl(code: string): string {
+	return `${window.location.origin}/${code}`;
+}
+
 export default function UrlForm({ onCreated }: UrlFormProps) {
 	const [url, setUrl] = useState('');
 	const [loading, setLoading] = useState(false);
@@ -32,6 +36,8 @@ export default function UrlForm({ onCreated }: UrlFormProps) {
 		}
 	}
 
+	const shortUrl = result ? buildShortUrl(result.code) : null;
+
 	return (
 		<div className='card'>
 			<form onSubmit={handleSubmit}>
@@ -47,11 +53,11 @@ export default function UrlForm({ onCreated }: UrlFormProps) {
 				</button>
 			</form>
 			{error && <div className='error'>{error}</div>}
-			{result && (
+			{shortUrl && (
 				<div className='success'>
 					Short link created:{' '}
-					<a href={result.shortUrl} target='_blank' rel='noreferrer'>
-						{result.shortUrl}
+					<a href={shortUrl} target='_blank' rel='noreferrer'>
+						{shortUrl}
 					</a>
 				</div>
 			)}
