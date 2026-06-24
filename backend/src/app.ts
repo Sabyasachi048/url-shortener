@@ -35,7 +35,7 @@ export function buildApp(): express.Application {
 		res.json(links);
 	});
 
-	app.post('/api/urls', (req: Request, res: Response) => {
+	app.post('/api/urls', async (req: Request, res: Response) => {
 		const { originalUrl, sessionId } = req.body as CreateLinkRequest;
 
 		if (!isValidUrl(originalUrl)) {
@@ -74,7 +74,7 @@ export function buildApp(): express.Application {
 		for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
 			const code = generateShortCode(CODE_LENGTH);
 			try {
-				link = createLink(code, normalizedUrl, sessionId);
+				link = await createLink(code, normalizedUrl, sessionId);
 				break;
 			} catch (err) {
 				lastError = err;

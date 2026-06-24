@@ -2,7 +2,7 @@
 
 A small full-stack URL shortener built with TypeScript.
 
-- **Backend:** Node.js + Express + TypeScript + SQLite
+- **Backend:** Node.js + Express + TypeScript + SQLite + Drizzle ORM
 - **Frontend:** React + TypeScript + Vite
 - **Database:** SQLite (persistent across restarts)
 
@@ -17,10 +17,11 @@ A small full-stack URL shortener built with TypeScript.
 
 ```
 url-shortener/
-├── backend/          # Express API + SQLite
+├── backend/          # Express API + SQLite + Drizzle ORM
 │   ├── src/
 │   │   ├── app.ts
 │   │   ├── db.ts
+│   │   ├── schema.ts
 │   │   ├── server.ts
 │   │   ├── shortCode.ts
 │   │   ├── validation.ts
@@ -99,6 +100,34 @@ curl "http://localhost:3001/api/urls?sessionId=$SESSION_ID"
 curl -I http://localhost:3001/abc123
 # HTTP/1.1 301 Moved Permanently
 # Location: https://example.com
+```
+
+## Database migrations
+
+This project uses [Drizzle Kit](https://orm.drizzle.team/kit-docs/overview) for schema migrations.
+
+### Generate a migration
+
+After changing `backend/src/schema.ts`, run:
+
+```bash
+npm run db:generate -w backend
+```
+
+This creates a new SQL file under `backend/drizzle/`.
+
+### Apply migrations
+
+Migrations run automatically when the backend starts. To apply them manually:
+
+```bash
+npm run db:migrate -w backend
+```
+
+### Explore the database
+
+```bash
+npm run db:studio -w backend
 ```
 
 ## Production build
