@@ -9,6 +9,10 @@ export default defineConfig({
 			'/api': {
 				target: 'http://localhost:3001',
 				changeOrigin: true
+			},
+			'^/[a-zA-Z0-9]{6}$': {
+				target: 'http://localhost:3001',
+				changeOrigin: true
 			}
 		}
 	},
