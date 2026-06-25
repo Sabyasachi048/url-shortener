@@ -5,6 +5,8 @@ import express, {
 } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import {
 	createLink,
 	getLinkByCode,
@@ -17,6 +19,10 @@ import type { CreateLinkRequest, Link } from './types.js';
 
 const CODE_LENGTH = 6;
 const MAX_RETRIES = 10;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const publicDir = path.join(__dirname, '..', 'public');
 
 export function buildApp(): express.Application {
 	const app = express();
@@ -95,7 +101,9 @@ export function buildApp(): express.Application {
 		res.status(201).json(response);
 	});
 
-	app.get('/:code', (req: Request, res: Response) => {
+	app.use(express.static(publicDir));
+
+	app.get('/:code([a-zA-Z0-9]{6})', (req: Request, res: Response) => {
 		const { code } = req.params;
 		const link = getLinkByCode(code);
 
@@ -105,6 +113,10 @@ export function buildApp(): express.Application {
 		}
 
 		res.redirect(301, link.originalUrl);
+	});
+
+	app.get('*', (_req: Request, res: Response) => {
+		res.sendFile(path.join(publicDir, 'index.html'));
 	});
 
 	app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
